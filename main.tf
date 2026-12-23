@@ -47,3 +47,12 @@ output "available_zones" {
   description = "Available zones in our selected region"
   value       = data.google_compute_zones.available.names
 }
+
+module "wordpress_internal_lb" {
+  source = "./wp-internal-lb"
+
+  region        = var.region
+  network       = google_compute_network.nexus_vpc.id
+  subnet        = google_compute_subnetwork.subnets[2].id
+  wordpress_mig = google_compute_region_instance_group_manager.wordpress_mig.instance_group
+}
