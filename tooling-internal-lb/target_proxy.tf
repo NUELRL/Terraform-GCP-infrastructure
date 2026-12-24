@@ -1,0 +1,5 @@
+resource "google_compute_region_target_http_proxy" "tooling_target_proxy" {
+  name    = "nexus-tooling-http-proxy"
+  region  = var.region
+  url_map = google_compute_region_url_map.tooling_url_map.id
+}

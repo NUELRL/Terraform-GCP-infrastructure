@@ -7,6 +7,7 @@ resource "google_compute_instance_template" "app_template" {
   lifecycle {
     create_before_destroy = true
   }
+
   disk {
     source_image = "debian-cloud/debian-12"
     auto_delete  = true
@@ -26,11 +27,67 @@ resource "google_compute_instance_template" "app_template" {
 
   metadata_startup_script = <<-EOF
     #!/bin/bash
+    set -e
+
     apt-get update
     apt-get install -y nginx
-    systemctl enable nginx
-    systemctl start nginx
 
-    echo "<h1>Nexus Application Server</h1>" > /var/www/html/index.html
+    cat > /etc/nginx/sites-available/default <<'NGINX'
+    # WordPress website
+    server {
+        listen 80 default_server;
+        listen [::]:80 default_server;
+
+        server_name nuelrl.site www.nuelrl.site;
+
+        location = /health {
+            default_type text/plain;
+            return 200 "healthy";
+        }
+
+        location / {
+            proxy_pass http://10.20.3.9;
+            proxy_http_version 1.1;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            proxy_connect_timeout 10s;
+            proxy_read_timeout 60s;
+        }
+    }
+
+    # Tooling application
+    server {
+        listen 80;
+        listen [::]:80;
+
+        server_name tooling.nuelrl.site;
+
+        location = /health {
+            default_type text/plain;
+            return 200 "healthy";
+        }
+
+        location / {
+            proxy_pass http://10.20.3.10;
+            proxy_http_version 1.1;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            proxy_connect_timeout 10s;
+            proxy_read_timeout 60s;
+        }
+    }
+    NGINX
+
+    nginx -t
+    systemctl enable nginx
+    systemctl restart nginx
   EOF
 }

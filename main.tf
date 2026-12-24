@@ -56,3 +56,11 @@ module "wordpress_internal_lb" {
   subnet        = google_compute_subnetwork.subnets[2].id
   wordpress_mig = google_compute_region_instance_group_manager.wordpress_mig.instance_group
 }
+module "tooling_internal_lb" {
+  source = "./tooling-internal-lb"
+
+  region      = var.region
+  network     = google_compute_network.nexus_vpc.id
+  subnet      = google_compute_subnetwork.subnets[2].id
+  tooling_mig = google_compute_region_instance_group_manager.tooling_mig.instance_group
+}

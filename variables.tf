@@ -90,3 +90,8 @@ variable "ssh_public_key_path" {
   default     = "C:/Users/USER/.ssh/google_compute_engine.pub"
 }
 # END: Bastion SSH configuration
+variable "db_password" {
+  description = "Password for the Tooling Cloud SQL application user"
+  type        = string
+  sensitive   = true
+}
