@@ -12,7 +12,7 @@ resource "google_compute_instance_template" "wordpress_template" {
   }
 
   disk {
-    source_image = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    source_image = lookup(local.instance_images, "wordpress", "ubuntu-os-cloud/ubuntu-2404-lts-amd64")
     auto_delete  = true
     boot         = true
     disk_size_gb = 10

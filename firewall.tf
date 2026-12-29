@@ -61,8 +61,12 @@ resource "google_compute_firewall" "allow_health_check" {
 
   target_tags = ["nexus-app"]
 
-  allow {
-    protocol = "tcp"
-    ports    = ["80"]
+  dynamic "allow" {
+    for_each = local.app_internal_http_rules
+
+    content {
+      protocol = allow.value.protocol
+      ports    = allow.value.ports
+    }
   }
 }

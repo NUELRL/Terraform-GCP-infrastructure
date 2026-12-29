@@ -12,7 +12,7 @@ resource "google_compute_instance_template" "tooling_template" {
   }
 
   disk {
-    source_image = "debian-cloud/debian-13"
+    source_image = lookup(local.instance_images, "tooling", "debian-cloud/debian-13")
     auto_delete  = true
     boot         = true
     disk_size_gb = 10

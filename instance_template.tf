@@ -9,7 +9,7 @@ resource "google_compute_instance_template" "app_template" {
   }
 
   disk {
-    source_image = "debian-cloud/debian-12"
+    source_image = lookup(local.instance_images, "app", "debian-cloud/debian-12")
     auto_delete  = true
     boot         = true
 

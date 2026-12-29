@@ -6,10 +6,6 @@ terraform {
       version = "~> 7.0"
     }
   }
-  backend "gcs" {
-    bucket = "nuelrl-dev-terraform-state-2026"
-    prefix = "terraform/state"
-  }
 }
 
 # Google Cloud provider configuration
