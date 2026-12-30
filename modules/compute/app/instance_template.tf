@@ -9,7 +9,7 @@ resource "google_compute_instance_template" "app_template" {
   }
 
   disk {
-    source_image = lookup(local.instance_images, "app", "debian-cloud/debian-12")
+    source_image = var.source_image
     auto_delete  = true
     boot         = true
 
@@ -18,7 +18,7 @@ resource "google_compute_instance_template" "app_template" {
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnets[2].id
+    subnetwork = var.subnetwork
   }
 
   metadata = {

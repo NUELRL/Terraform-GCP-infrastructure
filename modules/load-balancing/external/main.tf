@@ -1,15 +1,11 @@
-# --------------------------------------------------
-# NEXUS GLOBAL EXTERNAL APPLICATION LOAD BALANCER
-# --------------------------------------------------
-
-# 1. Reserve a global public IP address
+# Reserve the existing global public IP
 resource "google_compute_global_address" "nexus_lb_ip" {
   name         = "nexus-global-lb-ip"
   address_type = "EXTERNAL"
   ip_version   = "IPV4"
 }
 
-# 2. Health check for the load balancer
+# Health check for the external load balancer
 resource "google_compute_health_check" "nexus_lb_health_check" {
   name = "nexus-lb-health-check"
 
@@ -24,7 +20,7 @@ resource "google_compute_health_check" "nexus_lb_health_check" {
   }
 }
 
-# 3. Backend service connects the load balancer to the MIG
+# Connect the load balancer to the existing App MIG
 resource "google_compute_backend_service" "nexus_backend" {
   name                  = "nexus-app-backend"
   protocol              = "HTTP"
@@ -36,26 +32,26 @@ resource "google_compute_backend_service" "nexus_backend" {
   ]
 
   backend {
-    group           = google_compute_region_instance_group_manager.app_mig.instance_group
+    group           = var.app_instance_group
     balancing_mode  = "UTILIZATION"
     max_utilization = 0.8
     capacity_scaler = 1.0
   }
 }
 
-# 4. URL map defines where incoming requests are routed
+# Route incoming requests
 resource "google_compute_url_map" "nexus_url_map" {
   name            = "nexus-app-url-map"
   default_service = google_compute_backend_service.nexus_backend.id
 }
 
-# 5. HTTP target proxy receives and processes HTTP requests
+# HTTP target proxy
 resource "google_compute_target_http_proxy" "nexus_http_proxy" {
   name    = "nexus-http-proxy"
   url_map = google_compute_url_map.nexus_url_map.id
 }
 
-# 6. Forwarding rule exposes the load balancer on port 80
+# Expose the load balancer on port 80
 resource "google_compute_global_forwarding_rule" "nexus_http_forwarding" {
   name                  = "nexus-http-forwarding-rule"
   ip_address            = google_compute_global_address.nexus_lb_ip.address

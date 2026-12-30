@@ -1,6 +1,6 @@
 resource "google_compute_firewall" "wordpress_health_check" {
   name      = "nexus-allow-wordpress-health-check"
-  network   = google_compute_network.nexus_vpc.name
+  network   = module.network.network_name
   direction = "INGRESS"
 
   source_ranges = [
@@ -18,7 +18,7 @@ resource "google_compute_firewall" "wordpress_health_check" {
 
 resource "google_compute_firewall" "wordpress_proxy" {
   name      = "nexus-allow-wordpress-proxy"
-  network   = google_compute_network.nexus_vpc.name
+  network   = module.network.network_name
   direction = "INGRESS"
 
   source_ranges = ["10.20.8.0/23"]
@@ -32,7 +32,7 @@ resource "google_compute_firewall" "wordpress_proxy" {
 
 resource "google_compute_firewall" "wordpress_ssh_from_bastion" {
   name      = "nexus-allow-wordpress-ssh-from-bastion"
-  network   = google_compute_network.nexus_vpc.name
+  network   = module.network.network_name
   direction = "INGRESS"
 
   source_tags = ["nexus-bastion"]

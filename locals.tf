@@ -12,8 +12,8 @@ locals {
 
 
   instance_images = {
-    app       = "debian-cloud/debian-12"
-    tooling   = "debian-cloud/debian-13"
-    wordpress = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    app       = "projects/debian-cloud/global/images/family/debian-12"
+    tooling   = "projects/debian-cloud/global/images/family/debian-13"
+    wordpress = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
   }
 }

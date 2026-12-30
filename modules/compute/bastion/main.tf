@@ -1,7 +1,9 @@
 resource "google_compute_instance" "bastion" {
+  count        = var.create_bastion ? 1 : 0
   name         = "nexus-bastion-a"
   machine_type = "e2-micro"
-  zone         = "africa-south1-a"
+  zone         = var.zone
+  project      = var.project_id
 
   tags = ["nexus-bastion"]
 
@@ -14,7 +16,7 @@ resource "google_compute_instance" "bastion" {
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnets[0].id
+    subnetwork = var.subnetwork
 
     access_config {
       // Assign an ephemeral external IP

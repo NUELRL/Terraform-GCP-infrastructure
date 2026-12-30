@@ -1,3 +1,4 @@
+
 # Terraform configuration and provider requirements
 terraform {
   required_providers {
@@ -14,49 +15,139 @@ provider "google" {
   region  = var.region
 }
 
-# Create the main custom VPC network
-resource "google_compute_network" "nexus_vpc" {
-  name                    = var.vpc_name
-  auto_create_subnetworks = false
-  routing_mode            = "REGIONAL"
+# Reusable network module
+module "network" {
+  source = "./modules/network"
+
+  vpc_name     = var.vpc_name
+  region       = var.region
+  subnet_count = var.subnet_count
+  subnet_names = var.subnet_names
+  network_cidr = var.network_cidr
 }
 
-# Create subnetworks from configured names and CIDR ranges
-resource "google_compute_subnetwork" "subnets" {
-  count = min(var.subnet_count, length(var.subnet_names))
-
-  name          = var.subnet_names[count.index]
-  ip_cidr_range = cidrsubnet(var.network_cidr, 8, count.index + 1)
-  region        = var.region
-  network       = google_compute_network.nexus_vpc.id
-}
-
-# Look up available zones in the selected region
+# Look up available zones
 data "google_compute_zones" "available" {
   project = var.project_id
   region  = var.region
   status  = "UP"
 }
 
-# Expose the available zone names
 output "available_zones" {
   description = "Available zones in our selected region"
   value       = data.google_compute_zones.available.names
 }
 
+# WordPress internal load balancer
 module "wordpress_internal_lb" {
-  source = "./wp-internal-lb"
+  source = "./modules/load-balancing/wordpress-internal"
 
   region        = var.region
-  network       = google_compute_network.nexus_vpc.id
-  subnet        = google_compute_subnetwork.subnets[2].id
-  wordpress_mig = google_compute_region_instance_group_manager.wordpress_mig.instance_group
+  network       = module.network.network_id
+  subnet        = module.network.subnet_ids[2]
+  wordpress_mig = module.wordpress.instance_group
 }
+
+# Tooling internal load balancer
 module "tooling_internal_lb" {
-  source = "./tooling-internal-lb"
+  source = "./modules/load-balancing/tooling-internal"
 
   region      = var.region
-  network     = google_compute_network.nexus_vpc.id
-  subnet      = google_compute_subnetwork.subnets[2].id
-  tooling_mig = google_compute_region_instance_group_manager.tooling_mig.instance_group
+  network     = module.network.network_id
+  subnet      = module.network.subnet_ids[2]
+  tooling_mig = module.tooling.instance_group
+}
+
+# Bastion host module
+module "bastion" {
+  source = "./modules/compute/bastion"
+
+  project_id          = var.project_id
+  zone                = "africa-south1-a"
+  subnetwork          = module.network.subnet_ids[0]
+  create_bastion      = var.create_bastion
+  ssh_user            = var.ssh_user
+  ssh_public_key_path = var.ssh_public_key_path
+}
+
+# Nginx reverse proxy App module
+module "app" {
+  source = "./modules/compute/app"
+
+  source_image        = lookup(local.instance_images, "app", "debian-cloud/debian-12")
+  subnetwork          = module.network.subnet_ids[2]
+  ssh_user            = var.ssh_user
+  ssh_public_key_path = var.ssh_public_key_path
+  region              = var.region
+
+  zones = [
+    "africa-south1-a",
+    "africa-south1-b"
+  ]
+}
+
+module "tooling" {
+  source = "./modules/compute/tooling"
+
+  source_image        = lookup(local.instance_images, "tooling", "debian-cloud/debian-13")
+  subnetwork          = module.network.subnet_ids[2]
+  ssh_user            = var.ssh_user
+  ssh_public_key_path = var.ssh_public_key_path
+  region              = var.region
+
+  zones = [
+    "africa-south1-a",
+    "africa-south1-b"
+  ]
+
+  db_host     = module.cloud_sql.tooling_mysql_public_ip
+  db_password = var.db_password
+
+  depends_on = [
+    module.cloud_sql,
+    module.network
+  ]
+}
+
+
+
+module "wordpress" {
+  source = "./modules/compute/wordpress"
+
+  source_image        = lookup(local.instance_images, "wordpress", "ubuntu-os-cloud/ubuntu-2404-lts-amd64")
+  subnetwork          = module.network.subnet_ids[2]
+  ssh_user            = var.ssh_user
+  ssh_public_key_path = var.ssh_public_key_path
+  region              = var.region
+
+  zones = [
+    "africa-south1-a",
+    "africa-south1-b"
+  ]
+}
+
+
+module "cloud_sql" {
+  source = "./modules/database/cloud-sql"
+
+  region        = var.region
+  nat_static_ip = module.network.nat_static_ip
+  db_password   = var.db_password
+}
+
+
+
+# Centralized firewall security module
+module "firewall" {
+  source = "./modules/security/firewall"
+
+  network_name      = module.network.network_name
+  admin_source_cidr = var.admin_source_cidr
+}
+
+# Global external load balancer module
+module "external_lb" {
+  source = "./modules/load-balancing/external"
+
+  app_instance_group = module.app.instance_group
 }

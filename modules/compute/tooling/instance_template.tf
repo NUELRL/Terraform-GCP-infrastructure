@@ -12,7 +12,7 @@ resource "google_compute_instance_template" "tooling_template" {
   }
 
   disk {
-    source_image = lookup(local.instance_images, "tooling", "debian-cloud/debian-13")
+    source_image = var.source_image
     auto_delete  = true
     boot         = true
     disk_size_gb = 10
@@ -20,7 +20,7 @@ resource "google_compute_instance_template" "tooling_template" {
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnets[2].id
+    subnetwork = var.subnetwork
   }
 
   metadata = {
@@ -40,7 +40,7 @@ resource "google_compute_instance_template" "tooling_template" {
     APP_DIR="/opt/tooling"
     WEB_ROOT="/var/www/html"
 
-    DB_HOST="${google_sql_database_instance.tooling_mysql.public_ip_address}"
+    DB_HOST="${var.db_host}"
     DB_NAME="tooling"
     DB_USER="tooling_app"
     DB_PASSWORD="$(printf '%s' '${base64encode(var.db_password)}' | base64 -d)"
@@ -164,3 +164,4 @@ APACHE
     echo "===== NEXUS TOOLING SETUP COMPLETED ====="
   EOF
 }
+

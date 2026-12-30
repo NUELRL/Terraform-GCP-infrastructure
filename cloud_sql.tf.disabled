@@ -18,7 +18,7 @@ resource "google_sql_database_instance" "tooling_mysql" {
 
       authorized_networks {
         name  = "nexus-cloud-nat"
-        value = "${google_compute_address.nat_static_ip.address}/32"
+        value = "${module.network.nat_static_ip}/32"
       }
     }
   }
@@ -42,6 +42,6 @@ output "tooling_mysql_public_ip" {
 
 output "cloud_nat_static_ip" {
   description = "Reserved external IP used by private VMs for internet egress"
-  value       = google_compute_address.nat_static_ip.address
+  value       = module.network.nat_static_ip
 }
 

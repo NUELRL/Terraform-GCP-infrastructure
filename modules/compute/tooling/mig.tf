@@ -3,16 +3,7 @@ resource "google_compute_region_instance_group_manager" "tooling_mig" {
   region             = var.region
   base_instance_name = "nexus-tooling"
 
-  distribution_policy_zones = [
-    "africa-south1-a",
-    "africa-south1-b"
-  ]
-
-  depends_on = [
-    google_sql_database.tooling_database,
-    google_sql_user.tooling_app,
-    google_compute_router_nat.nexus_nat
-  ]
+  distribution_policy_zones = var.zones
 
   version {
     instance_template = google_compute_instance_template.tooling_template.id

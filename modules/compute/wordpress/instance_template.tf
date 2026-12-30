@@ -12,7 +12,7 @@ resource "google_compute_instance_template" "wordpress_template" {
   }
 
   disk {
-    source_image = lookup(local.instance_images, "wordpress", "ubuntu-os-cloud/ubuntu-2404-lts-amd64")
+    source_image = var.source_image
     auto_delete  = true
     boot         = true
     disk_size_gb = 10
@@ -20,7 +20,7 @@ resource "google_compute_instance_template" "wordpress_template" {
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnets[2].id
+    subnetwork = var.subnetwork
   }
 
   metadata = {
@@ -64,3 +64,4 @@ resource "google_compute_instance_template" "wordpress_template" {
     echo "healthy" > /var/www/html/health
   EOF
 }
+

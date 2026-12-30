@@ -95,3 +95,10 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+
+variable "create_bastion" {
+  description = "Whether to create the bastion host"
+  type        = bool
+  default     = true
+}
