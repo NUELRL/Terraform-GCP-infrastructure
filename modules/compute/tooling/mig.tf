@@ -1,7 +1,7 @@
 resource "google_compute_region_instance_group_manager" "tooling_mig" {
-  name               = "nexus-tooling-mig"
+  name               = "${var.resource_prefix}-tooling-mig"
   region             = var.region
-  base_instance_name = "nexus-tooling"
+  base_instance_name = "${var.resource_prefix}-tooling"
 
   distribution_policy_zones = var.zones
 
@@ -29,3 +29,4 @@ resource "google_compute_region_instance_group_manager" "tooling_mig" {
 
   target_size = 2
 }
+

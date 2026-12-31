@@ -1,5 +1,5 @@
 resource "google_compute_region_autoscaler" "app_autoscaler" {
-  name   = "nexus-app-autoscaler"
+  name   = "${var.resource_prefix}-app-autoscaler"
   region = var.region
   target = google_compute_region_instance_group_manager.app_mig.id
 
@@ -13,3 +13,4 @@ resource "google_compute_region_autoscaler" "app_autoscaler" {
     }
   }
 }
+

@@ -38,3 +38,9 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for Tooling resource names"
+  type        = string
+  default     = "nexus"
+}

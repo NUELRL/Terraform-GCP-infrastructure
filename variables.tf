@@ -31,6 +31,12 @@ variable "network_cidr" {
   default     = "10.20.0.0/16"
 }
 
+variable "proxy_subnet_cidr" {
+  description = "IPv4 range allocated to the regional proxy-only subnet"
+  type        = string
+  default     = "10.20.8.0/23"
+}
+
 variable "subnet_names" {
   description = "Names of the subnets to create"
   type        = list(string)
@@ -101,4 +107,10 @@ variable "create_bastion" {
   description = "Whether to create the bastion host"
   type        = bool
   default     = true
+}
+
+variable "resource_prefix" {
+  description = "Prefix used to distinguish resources belonging to each environment"
+  type        = string
+  default     = "nexus"
 }

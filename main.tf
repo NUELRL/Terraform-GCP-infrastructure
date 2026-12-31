@@ -19,11 +19,13 @@ provider "google" {
 module "network" {
   source = "./modules/network"
 
-  vpc_name     = var.vpc_name
-  region       = var.region
-  subnet_count = var.subnet_count
-  subnet_names = var.subnet_names
-  network_cidr = var.network_cidr
+  vpc_name          = var.vpc_name
+  resource_prefix   = var.resource_prefix
+  region            = var.region
+  subnet_count      = var.subnet_count
+  subnet_names      = var.subnet_names
+  network_cidr      = var.network_cidr
+  proxy_subnet_cidr = var.proxy_subnet_cidr
 }
 
 # Look up available zones
@@ -42,20 +44,22 @@ output "available_zones" {
 module "wordpress_internal_lb" {
   source = "./modules/load-balancing/wordpress-internal"
 
-  region        = var.region
-  network       = module.network.network_id
-  subnet        = module.network.subnet_ids[2]
-  wordpress_mig = module.wordpress.instance_group
+  region          = var.region
+  network         = module.network.network_id
+  subnet          = module.network.subnet_ids[2]
+  wordpress_mig   = module.wordpress.instance_group
+  resource_prefix = var.resource_prefix
 }
 
 # Tooling internal load balancer
 module "tooling_internal_lb" {
   source = "./modules/load-balancing/tooling-internal"
 
-  region      = var.region
-  network     = module.network.network_id
-  subnet      = module.network.subnet_ids[2]
-  tooling_mig = module.tooling.instance_group
+  region          = var.region
+  network         = module.network.network_id
+  subnet          = module.network.subnet_ids[2]
+  tooling_mig     = module.tooling.instance_group
+  resource_prefix = var.resource_prefix
 }
 
 # Bastion host module
@@ -63,6 +67,7 @@ module "bastion" {
   source = "./modules/compute/bastion"
 
   project_id          = var.project_id
+  resource_prefix     = var.resource_prefix
   zone                = "africa-south1-a"
   subnetwork          = module.network.subnet_ids[0]
   create_bastion      = var.create_bastion
@@ -72,7 +77,8 @@ module "bastion" {
 
 # Nginx reverse proxy App module
 module "app" {
-  source = "./modules/compute/app"
+  source          = "./modules/compute/app"
+  resource_prefix = var.resource_prefix
 
   source_image        = lookup(local.instance_images, "app", "debian-cloud/debian-12")
   subnetwork          = module.network.subnet_ids[2]
@@ -87,7 +93,8 @@ module "app" {
 }
 
 module "tooling" {
-  source = "./modules/compute/tooling"
+  source          = "./modules/compute/tooling"
+  resource_prefix = var.resource_prefix
 
   source_image        = lookup(local.instance_images, "tooling", "debian-cloud/debian-13")
   subnetwork          = module.network.subnet_ids[2]
@@ -112,7 +119,8 @@ module "tooling" {
 
 
 module "wordpress" {
-  source = "./modules/compute/wordpress"
+  source          = "./modules/compute/wordpress"
+  resource_prefix = var.resource_prefix
 
   source_image        = lookup(local.instance_images, "wordpress", "ubuntu-os-cloud/ubuntu-2404-lts-amd64")
   subnetwork          = module.network.subnet_ids[2]
@@ -128,7 +136,8 @@ module "wordpress" {
 
 
 module "cloud_sql" {
-  source = "./modules/database/cloud-sql"
+  source          = "./modules/database/cloud-sql"
+  resource_prefix = var.resource_prefix
 
   region        = var.region
   nat_static_ip = module.network.nat_static_ip
@@ -141,8 +150,11 @@ module "cloud_sql" {
 module "firewall" {
   source = "./modules/security/firewall"
 
-  network_name      = module.network.network_name
-  admin_source_cidr = var.admin_source_cidr
+  network_name         = module.network.network_name
+  admin_source_cidr    = var.admin_source_cidr
+  internal_source_cidr = var.network_cidr
+  proxy_source_cidr    = var.proxy_subnet_cidr
+  resource_prefix      = var.resource_prefix
 }
 
 # Global external load balancer module
@@ -150,4 +162,15 @@ module "external_lb" {
   source = "./modules/load-balancing/external"
 
   app_instance_group = module.app.instance_group
+  resource_prefix    = var.resource_prefix
 }
+
+
+
+
+
+
+
+
+
+

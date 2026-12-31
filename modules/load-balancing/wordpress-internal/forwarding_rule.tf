@@ -1,5 +1,5 @@
 resource "google_compute_forwarding_rule" "wordpress_forwarding_rule" {
-  name                  = "nexus-wordpress-forwarding-rule"
+  name                  = "${var.resource_prefix}-wordpress-forwarding-rule"
   region                = var.region
   network               = var.network
   subnetwork            = var.subnet

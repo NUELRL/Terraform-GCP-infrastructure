@@ -1,10 +1,10 @@
 resource "google_compute_instance_template" "tooling_template" {
-  name_prefix  = "nexus-tooling-template-"
+  name_prefix  = "${var.resource_prefix}-tooling-template-"
   machine_type = "e2-micro"
 
   tags = [
-    "nexus-tooling",
-    "nexus-private-ssh"
+    "${var.resource_prefix}-tooling",
+    "${var.resource_prefix}-private-ssh"
   ]
 
   lifecycle {
@@ -164,4 +164,5 @@ APACHE
     echo "===== NEXUS TOOLING SETUP COMPLETED ====="
   EOF
 }
+
 

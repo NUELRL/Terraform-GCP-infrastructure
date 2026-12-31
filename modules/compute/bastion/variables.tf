@@ -27,3 +27,9 @@ variable "ssh_public_key_path" {
   description = "Path to the administrator's SSH public key"
   type        = string
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for Bastion resource names"
+  type        = string
+  default     = "nexus"
+}

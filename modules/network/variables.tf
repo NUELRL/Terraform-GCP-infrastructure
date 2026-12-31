@@ -23,3 +23,14 @@ variable "network_cidr" {
   description = "Overall IPv4 range allocated to the subnetworks"
   type        = string
 }
+
+variable "proxy_subnet_cidr" {
+  description = "IPv4 range allocated to the regional proxy-only subnet"
+  type        = string
+}
+
+variable "resource_prefix" {
+  description = "Prefix used for network resource names"
+  type        = string
+  default     = "nexus"
+}

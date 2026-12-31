@@ -1,8 +1,8 @@
 resource "google_compute_instance_template" "app_template" {
-  name_prefix  = "nexus-app-template-"
+  name_prefix  = "${var.resource_prefix}-app-template-"
   machine_type = "e2-micro"
 
-  tags = ["nexus-app"]
+  tags = ["${var.resource_prefix}-app"]
 
   lifecycle {
     create_before_destroy = true
@@ -91,3 +91,4 @@ resource "google_compute_instance_template" "app_template" {
     systemctl restart nginx
   EOF
 }
+

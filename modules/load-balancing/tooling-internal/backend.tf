@@ -1,5 +1,5 @@
 resource "google_compute_region_backend_service" "tooling_backend" {
-  name                  = "nexus-tooling-backend"
+  name                  = "${var.resource_prefix}-tooling-backend"
   region                = var.region
   protocol              = "HTTP"
   load_balancing_scheme = "INTERNAL_MANAGED"

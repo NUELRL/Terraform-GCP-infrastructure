@@ -1,5 +1,5 @@
 resource "google_compute_region_backend_service" "wordpress_backend" {
-  name                  = "nexus-wordpress-backend"
+  name                  = "${var.resource_prefix}-wordpress-backend"
   region                = var.region
   protocol              = "HTTP"
   load_balancing_scheme = "INTERNAL_MANAGED"

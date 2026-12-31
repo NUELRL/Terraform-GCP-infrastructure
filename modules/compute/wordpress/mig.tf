@@ -1,7 +1,7 @@
 resource "google_compute_region_instance_group_manager" "wordpress_mig" {
-  name               = "nexus-wordpress-mig"
+  name               = "${var.resource_prefix}-wordpress-mig"
   region             = var.region
-  base_instance_name = "nexus-wordpress"
+  base_instance_name = "${var.resource_prefix}-wordpress"
 
   distribution_policy_zones = var.zones
 
@@ -29,3 +29,4 @@ resource "google_compute_region_instance_group_manager" "wordpress_mig" {
 
   target_size = 2
 }
+

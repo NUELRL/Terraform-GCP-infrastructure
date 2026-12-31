@@ -1,11 +1,11 @@
 resource "google_compute_instance" "bastion" {
   count        = var.create_bastion ? 1 : 0
-  name         = "nexus-bastion-a"
+  name         = "${var.resource_prefix}-bastion-a"
   machine_type = "e2-micro"
   zone         = var.zone
   project      = var.project_id
 
-  tags = ["nexus-bastion"]
+  tags = ["${var.resource_prefix}-bastion"]
 
   boot_disk {
     initialize_params {
@@ -27,3 +27,4 @@ resource "google_compute_instance" "bastion" {
     ssh-keys = "${var.ssh_user}:${file(var.ssh_public_key_path)}"
   }
 }
+

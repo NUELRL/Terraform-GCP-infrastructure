@@ -1,5 +1,5 @@
 resource "google_compute_health_check" "tooling_health_check" {
-  name                = "nexus-tooling-health-check"
+  name                = "${var.resource_prefix}-tooling-health-check"
   check_interval_sec  = 10
   timeout_sec         = 5
   healthy_threshold   = 2
@@ -10,3 +10,4 @@ resource "google_compute_health_check" "tooling_health_check" {
     request_path = "/health"
   }
 }
+

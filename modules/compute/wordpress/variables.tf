@@ -27,3 +27,9 @@ variable "zones" {
   description = "Zones where WordPress instances will be distributed"
   type        = list(string)
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for WordPress resource names"
+  type        = string
+  default     = "nexus"
+}

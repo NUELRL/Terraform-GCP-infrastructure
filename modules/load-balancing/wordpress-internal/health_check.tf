@@ -1,5 +1,5 @@
 resource "google_compute_region_health_check" "wordpress_lb_health_check" {
-  name                = "nexus-wordpress-lb-health-check"
+  name                = "${var.resource_prefix}-wordpress-lb-health-check"
   region              = var.region
   check_interval_sec  = 10
   timeout_sec         = 5

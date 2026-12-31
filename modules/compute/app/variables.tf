@@ -27,3 +27,9 @@ variable "zones" {
   description = "Zones where App instances will be distributed"
   type        = list(string)
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for App resource names"
+  type        = string
+  default     = "nexus"
+}

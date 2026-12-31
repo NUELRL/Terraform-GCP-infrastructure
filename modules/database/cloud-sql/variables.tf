@@ -13,3 +13,9 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for Cloud SQL resource names"
+  type        = string
+  default     = "nexus"
+}

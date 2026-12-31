@@ -1,10 +1,10 @@
 resource "google_compute_instance_template" "wordpress_template" {
-  name_prefix  = "nexus-wordpress-template-"
+  name_prefix  = "${var.resource_prefix}-wordpress-template-"
   machine_type = "e2-micro"
 
   tags = [
-    "nexus-wordpress",
-    "nexus-private-ssh"
+    "${var.resource_prefix}-wordpress",
+    "${var.resource_prefix}-private-ssh"
   ]
 
   lifecycle {
@@ -64,4 +64,5 @@ resource "google_compute_instance_template" "wordpress_template" {
     echo "healthy" > /var/www/html/health
   EOF
 }
+
 

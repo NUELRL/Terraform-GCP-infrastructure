@@ -1,7 +1,7 @@
 resource "google_compute_region_instance_group_manager" "app_mig" {
-  name               = "nexus-app-mig"
+  name               = "${var.resource_prefix}-app-mig"
   region             = var.region
-  base_instance_name = "nexus-app"
+  base_instance_name = "${var.resource_prefix}-app"
 
   auto_healing_policies {
     health_check      = google_compute_health_check.app_health_check.id
@@ -29,3 +29,4 @@ resource "google_compute_region_instance_group_manager" "app_mig" {
 
   target_size = 2
 }
+

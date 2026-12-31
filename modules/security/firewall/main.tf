@@ -9,13 +9,13 @@ locals {
 
 # Bastion SSH access
 resource "google_compute_firewall" "allow_bastion_ssh" {
-  name      = "nexus-allow-bastion-ssh"
+  name      = "${var.resource_prefix}-allow-bastion-ssh"
   network   = var.network_name
   direction = "INGRESS"
   priority  = 1000
 
   source_ranges = [var.admin_source_cidr]
-  target_tags   = ["nexus-bastion"]
+  target_tags   = ["${var.resource_prefix}-bastion"]
 
   allow {
     protocol = "tcp"
@@ -25,13 +25,13 @@ resource "google_compute_firewall" "allow_bastion_ssh" {
 
 # App SSH from Bastion
 resource "google_compute_firewall" "allow_internal_ssh" {
-  name      = "nexus-allow-internal-ssh"
+  name      = "${var.resource_prefix}-allow-internal-ssh"
   network   = var.network_name
   direction = "INGRESS"
   priority  = 1000
 
-  source_tags = ["nexus-bastion"]
-  target_tags = ["nexus-app"]
+  source_tags = ["${var.resource_prefix}-bastion"]
+  target_tags = ["${var.resource_prefix}-app"]
 
   allow {
     protocol = "tcp"
@@ -41,13 +41,13 @@ resource "google_compute_firewall" "allow_internal_ssh" {
 
 # Internal App HTTP
 resource "google_compute_firewall" "allow_internal_http" {
-  name      = "nexus-allow-internal-http"
+  name      = "${var.resource_prefix}-allow-internal-http"
   network   = var.network_name
   direction = "INGRESS"
   priority  = 1000
 
-  source_ranges = ["10.20.0.0/16"]
-  target_tags   = ["nexus-app"]
+  source_ranges = [var.internal_source_cidr]
+  target_tags   = ["${var.resource_prefix}-app"]
 
   allow {
     protocol = "tcp"
@@ -57,7 +57,7 @@ resource "google_compute_firewall" "allow_internal_http" {
 
 # App health checks using a dynamic block
 resource "google_compute_firewall" "allow_health_check" {
-  name      = "nexus-allow-health-check"
+  name      = "${var.resource_prefix}-allow-health-check"
   network   = var.network_name
   direction = "INGRESS"
   priority  = 1000
@@ -67,7 +67,7 @@ resource "google_compute_firewall" "allow_health_check" {
     "130.211.0.0/22"
   ]
 
-  target_tags = ["nexus-app"]
+  target_tags = ["${var.resource_prefix}-app"]
 
   dynamic "allow" {
     for_each = local.app_internal_http_rules
@@ -81,7 +81,7 @@ resource "google_compute_firewall" "allow_health_check" {
 
 # Tooling health checks
 resource "google_compute_firewall" "tooling_health_check" {
-  name      = "nexus-allow-tooling-health-check"
+  name      = "${var.resource_prefix}-allow-tooling-health-check"
   network   = var.network_name
   direction = "INGRESS"
 
@@ -90,7 +90,7 @@ resource "google_compute_firewall" "tooling_health_check" {
     "130.211.0.0/22"
   ]
 
-  target_tags = ["nexus-tooling"]
+  target_tags = ["${var.resource_prefix}-tooling"]
 
   allow {
     protocol = "tcp"
@@ -100,12 +100,12 @@ resource "google_compute_firewall" "tooling_health_check" {
 
 # Tooling proxy access
 resource "google_compute_firewall" "tooling_proxy" {
-  name      = "nexus-allow-tooling-proxy"
+  name      = "${var.resource_prefix}-allow-tooling-proxy"
   network   = var.network_name
   direction = "INGRESS"
 
-  source_ranges = ["10.20.8.0/23"]
-  target_tags   = ["nexus-tooling"]
+  source_ranges = [var.proxy_source_cidr]
+  target_tags   = ["${var.resource_prefix}-tooling"]
 
   allow {
     protocol = "tcp"
@@ -115,12 +115,12 @@ resource "google_compute_firewall" "tooling_proxy" {
 
 # Tooling SSH from Bastion
 resource "google_compute_firewall" "tooling_ssh_from_bastion" {
-  name      = "nexus-allow-tooling-ssh-from-bastion"
+  name      = "${var.resource_prefix}-allow-tooling-ssh-from-bastion"
   network   = var.network_name
   direction = "INGRESS"
 
-  source_tags = ["nexus-bastion"]
-  target_tags = ["nexus-tooling"]
+  source_tags = ["${var.resource_prefix}-bastion"]
+  target_tags = ["${var.resource_prefix}-tooling"]
 
   allow {
     protocol = "tcp"
@@ -130,7 +130,7 @@ resource "google_compute_firewall" "tooling_ssh_from_bastion" {
 
 # WordPress health checks
 resource "google_compute_firewall" "wordpress_health_check" {
-  name      = "nexus-allow-wordpress-health-check"
+  name      = "${var.resource_prefix}-allow-wordpress-health-check"
   network   = var.network_name
   direction = "INGRESS"
 
@@ -139,7 +139,7 @@ resource "google_compute_firewall" "wordpress_health_check" {
     "130.211.0.0/22"
   ]
 
-  target_tags = ["nexus-wordpress"]
+  target_tags = ["${var.resource_prefix}-wordpress"]
 
   allow {
     protocol = "tcp"
@@ -149,12 +149,12 @@ resource "google_compute_firewall" "wordpress_health_check" {
 
 # WordPress proxy access
 resource "google_compute_firewall" "wordpress_proxy" {
-  name      = "nexus-allow-wordpress-proxy"
+  name      = "${var.resource_prefix}-allow-wordpress-proxy"
   network   = var.network_name
   direction = "INGRESS"
 
-  source_ranges = ["10.20.8.0/23"]
-  target_tags   = ["nexus-wordpress"]
+  source_ranges = [var.proxy_source_cidr]
+  target_tags   = ["${var.resource_prefix}-wordpress"]
 
   allow {
     protocol = "tcp"
@@ -164,12 +164,12 @@ resource "google_compute_firewall" "wordpress_proxy" {
 
 # WordPress SSH from Bastion
 resource "google_compute_firewall" "wordpress_ssh_from_bastion" {
-  name      = "nexus-allow-wordpress-ssh-from-bastion"
+  name      = "${var.resource_prefix}-allow-wordpress-ssh-from-bastion"
   network   = var.network_name
   direction = "INGRESS"
 
-  source_tags = ["nexus-bastion"]
-  target_tags = ["nexus-wordpress"]
+  source_tags = ["${var.resource_prefix}-bastion"]
+  target_tags = ["${var.resource_prefix}-wordpress"]
 
   allow {
     protocol = "tcp"

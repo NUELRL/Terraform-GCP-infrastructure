@@ -1,5 +1,5 @@
 resource "google_compute_region_health_check" "tooling_lb_health_check" {
-  name                = "nexus-tooling-lb-health-check"
+  name                = "${var.resource_prefix}-tooling-lb-health-check"
   region              = var.region
   check_interval_sec  = 10
   timeout_sec         = 5

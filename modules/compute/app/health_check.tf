@@ -1,5 +1,5 @@
 resource "google_compute_health_check" "app_health_check" {
-  name = "nexus-app-health-check"
+  name = "${var.resource_prefix}-app-health-check"
 
   check_interval_sec  = 10
   timeout_sec         = 5
@@ -11,3 +11,4 @@ resource "google_compute_health_check" "app_health_check" {
     request_path = "/health"
   }
 }
+

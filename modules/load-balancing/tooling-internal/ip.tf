@@ -1,5 +1,5 @@
 resource "google_compute_address" "tooling_lb_ip" {
-  name         = "nexus-tooling-lb-ip"
+  name         = "${var.resource_prefix}-tooling-lb-ip"
   region       = var.region
   address_type = "INTERNAL"
   address      = "10.20.3.10"

@@ -17,3 +17,9 @@ variable "tooling_mig" {
   description = "Instance group managed by the Tooling MIG"
   type        = string
 }
+
+variable "resource_prefix" {
+  description = "Prefix used for resource names"
+  type        = string
+  default     = "nexus"
+}
